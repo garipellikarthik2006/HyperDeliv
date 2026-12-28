@@ -1,6 +1,9 @@
 node_modules
+server/node_modules
+server/uploads
+server/.env
+server/.env.*
 dist
-server
 .git
 .env
 .env.*
