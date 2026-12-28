@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Zap } from "lucide-react";
-import HyperDelivLogo from "../components/HyperDelivLogo.jsx";
 import GoogleSignInButton from "../components/GoogleSignInButton.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
@@ -87,9 +86,6 @@ export default function RegisterPage() {
       <div className="auth-panel">
         <div className="auth-card stack">
           <div className="stack-xs">
-            <div style={{ marginBottom: "0.45rem" }}>
-              <HyperDelivLogo size={44} fontSize="1.35rem" />
-            </div>
             <h1 style={{ fontSize: "1.75rem" }}>Create account</h1>
             <p className="text-sm text-muted">Choose how you want to use HyperDeliv.</p>
           </div>
