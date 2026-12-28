@@ -18,6 +18,13 @@ function notifyStatus(state) {
 }
 
 function getWsUrl(token) {
+  const configured = String(import.meta.env.VITE_WEBSOCKET_URL || "")
+    .trim()
+    .replace(/\/$/, "");
+  if (/^wss?:\/\//i.test(configured)) {
+    const base = configured.endsWith("/ws") ? configured : `${configured}/ws`;
+    return `${base}?token=${encodeURIComponent(token)}`;
+  }
   const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
   return `${proto}//${window.location.host}/ws?token=${encodeURIComponent(token)}`;
 }

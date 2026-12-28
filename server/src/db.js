@@ -7,12 +7,17 @@ import mysql from "mysql2/promise";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const useDbSsl = ["true", "1", "yes", "require"].includes(
+  String(process.env.DB_SSL || "").trim().toLowerCase()
+);
+
 const DB_CONFIG = {
   host: process.env.DB_HOST || "localhost",
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
   database: process.env.DB_NAME || "hyperdeliv",
+  ...(useDbSsl ? { ssl: { minVersion: "TLSv1.2", rejectUnauthorized: true } } : {}),
 };
 
 let pool = null;
@@ -45,6 +50,7 @@ export async function waitForDatabase(maxRetries = 20, delayMs = 2000) {
         port: DB_CONFIG.port,
         user: DB_CONFIG.user,
         password: DB_CONFIG.password,
+        ...(DB_CONFIG.ssl ? { ssl: DB_CONFIG.ssl } : {}),
         multipleStatements: true,
       });
       await conn.query("SELECT 1");
@@ -70,6 +76,7 @@ export async function initDatabase() {
     port: DB_CONFIG.port,
     user: DB_CONFIG.user,
     password: DB_CONFIG.password,
+    ...(DB_CONFIG.ssl ? { ssl: DB_CONFIG.ssl } : {}),
     multipleStatements: true,
   });
 
