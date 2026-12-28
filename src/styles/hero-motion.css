@@ -424,10 +424,11 @@
 }
 
 @media (max-width: 600px) {
-  .hd-hero-stage { min-height: 550px; }
+  .hd-hero-stage { min-height: 490px; align-items: flex-start; }
+  .hd-hero-content { padding: 2.2rem var(--gutter) 14rem; }
   .hd-hero-title { font-size: 2.05rem; }
   .hd-live-cards { display: none; }
-  .hd-real-rider-lane { width: 245px; bottom: 14px; right: -280px; }
+  .hd-real-rider-lane { width: 255px; bottom: 16px; right: -280px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

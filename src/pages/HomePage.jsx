@@ -48,21 +48,6 @@ export default function HomePage() {
             </Link>
           </div>
         )}
-
-        <div className="hero-proof-grid">
-          <div className="hero-proof-card">
-            <strong>3-in-1</strong>
-            <span>Food, parcels &amp; prints</span>
-          </div>
-          <div className="hero-proof-card">
-            <strong>25–40m</strong>
-            <span>Local door-to-door ETA</span>
-          </div>
-          <div className="hero-proof-card">
-            <strong>OTP Lock</strong>
-            <span>Email-verified handovers</span>
-          </div>
-        </div>
       </HeroAnimatedScene>
 
       <div className="wrap stack-xl" style={{ paddingTop: "3.25rem", paddingBottom: "2.5rem" }}>
