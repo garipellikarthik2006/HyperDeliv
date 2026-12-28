@@ -1,7 +1,13 @@
 import "./env.js";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 import http from "http";
 import express from "express";
 import cors from "cors";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 import { initDatabase, query } from "./db.js";
 import { runSeed } from "./seed.js";
 import { attachWebSocketServer } from "./realtime.js";
@@ -81,6 +87,15 @@ app.use(`${API_BASE_PATH}/billing`, billingRoutes);
 app.use(`${API_BASE_PATH}/logistics`, logisticsRoutes);
 app.use(`${API_BASE_PATH}/business`, businessRoutes);
 app.use(`${API_BASE_PATH}/extras`, extrasRoutes);
+
+// Optional single-service deployment (e.g. Render Web Service serving built React frontend + API on one URL)
+const distDir = path.resolve(__dirname, "../../dist");
+if (fs.existsSync(path.join(distDir, "index.html"))) {
+  app.use(express.static(distDir));
+  app.get(/^\/(?!api(\/|$)|ws(\/|$)|health$).*/, (_req, res) => {
+    res.sendFile(path.join(distDir, "index.html"));
+  });
+}
 
 app.use((_req, res) => {
   res.status(404).json({ message: "API endpoint not found" });
