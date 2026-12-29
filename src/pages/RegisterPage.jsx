@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowRight, CheckCircle2, Zap } from "lucide-react";
 import GoogleSignInButton from "../components/GoogleSignInButton.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
@@ -37,6 +37,15 @@ export default function RegisterPage() {
   });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [createdUser, setCreatedUser] = useState(null);
+
+  useEffect(() => {
+    if (!createdUser) return undefined;
+    const timer = window.setTimeout(() => {
+      navigate(getHomeRouteForRole(createdUser.role), { replace: true });
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [createdUser, navigate]);
 
   const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
@@ -50,14 +59,12 @@ export default function RegisterPage() {
     setError("");
     try {
       const user = await register(form);
+      setCreatedUser(user);
       if (!user.isApproved) {
-        toast("Partner account created — pending admin approval.", "info", 5000);
-      } else if (user.emailSent) {
-        toast(`Welcome ${user.fullName}! A 6-digit email verification OTP was sent to ${user.email}.`, "success", 6000);
+        toast("Account created successfully! Pending admin approval.", "success", 5000);
       } else {
-        toast(`Welcome to HyperDeliv, ${user.fullName}! Verify your email anytime in Account → Security.`, "success", 5000);
+        toast(`Account created successfully! Welcome, ${user.fullName}!`, "success", 5000);
       }
-      navigate(getHomeRouteForRole(user.role), { replace: true });
     } catch (err) {
       setError(err.message || "Could not create account");
     } finally {
@@ -85,10 +92,43 @@ export default function RegisterPage() {
 
       <div className="auth-panel">
         <div className="auth-card stack">
-          <div className="stack-xs">
-            <h1 style={{ fontSize: "1.75rem" }}>Create account</h1>
-            <p className="text-sm text-muted">Choose how you want to use HyperDeliv.</p>
-          </div>
+          {createdUser ? (
+            <div className="stack" style={{ textAlign: "center", padding: "1.25rem 0.5rem", alignItems: "center" }}>
+              <span
+                style={{
+                  width: 60,
+                  height: 60,
+                  borderRadius: "50%",
+                  background: "rgba(16, 185, 129, 0.14)",
+                  color: "#059669",
+                  display: "grid",
+                  placeItems: "center",
+                }}
+              >
+                <CheckCircle2 size={34} />
+              </span>
+              <h1 style={{ fontSize: "1.65rem" }}>Account created successfully!</h1>
+              <p className="text-sm text-muted" style={{ maxWidth: 320, lineHeight: 1.55 }}>
+                {!createdUser.isApproved
+                  ? `Welcome, ${createdUser.fullName}! Your partner account is awaiting admin approval.`
+                  : createdUser.emailSent
+                  ? `Welcome, ${createdUser.fullName}! We sent a verification code to ${createdUser.email}.`
+                  : `Welcome to HyperDeliv, ${createdUser.fullName}! Taking you in now...`}
+              </p>
+              <button
+                type="button"
+                className="btn btn-primary btn-block btn-lg"
+                onClick={() => navigate(getHomeRouteForRole(createdUser.role), { replace: true })}
+              >
+                Continue to HyperDeliv <ArrowRight size={16} />
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="stack-xs">
+                <h1 style={{ fontSize: "1.75rem" }}>Create account</h1>
+                <p className="text-sm text-muted">Choose how you want to use HyperDeliv.</p>
+              </div>
 
           <div className="pill-group">
             {ROLE_OPTIONS.map((opt) => (
@@ -204,14 +244,19 @@ export default function RegisterPage() {
             }}
             onSuccess={(res) => {
               const user = completeAuthSession(res);
-              if (res.isNewUser && !user.isApproved) {
-                toast("Partner account created with Google — pending admin approval.", "info", 5000);
-              } else if (res.isNewUser) {
-                toast(`Welcome to HyperDeliv, ${user.fullName}!`, "success", 4500);
+              if (res.isNewUser) {
+                setCreatedUser({ ...user, emailSent: false });
+                toast(
+                  !user.isApproved
+                    ? "Account created successfully — pending admin approval."
+                    : `Account created successfully! Welcome, ${user.fullName}!`,
+                  "success",
+                  5000
+                );
               } else {
                 toast(`Welcome back, ${user.fullName}!`, "success", 4000);
+                navigate(getHomeRouteForRole(user.role), { replace: true });
               }
-              navigate(getHomeRouteForRole(user.role), { replace: true });
             }}
           />
 
@@ -219,6 +264,8 @@ export default function RegisterPage() {
             Already have an account?{" "}
             <Link to="/login" className="text-primary font-bold">Sign in</Link>
           </p>
+            </>
+          )}
         </div>
       </div>
     </div>

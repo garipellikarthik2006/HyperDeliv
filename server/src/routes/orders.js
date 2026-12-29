@@ -1110,12 +1110,31 @@ router.post(
       }
 
       await query("UPDATE orders SET status = 'accepted', accepted_at = NOW() WHERE id = ?", [order.id]);
+      const vendorLabel = user.vendor_business_name || user.full_name;
       await addEvent(
         order.id,
         "accepted",
-        `${user.vendor_business_name || user.full_name} accepted the order`,
+        `${vendorLabel} accepted the order`,
         user.id
       );
+
+      // Automatically send the 4-digit handover OTP to the customer's registered email when vendor accepts
+      let otpSms = null;
+      try {
+        const acceptedRow = await findOrderByIdOrCode(order.id);
+        if (acceptedRow && acceptedRow.otp_sms_status !== "sent") {
+          otpSms = await dispatchCustomerOtpSms(acceptedRow, user.id, vendorLabel);
+        }
+      } catch (err) {
+        console.error("Auto-OTP dispatch on accept failed:", err.message);
+        otpSms = { status: "failed", channel: "email", error: err.message };
+      }
+
+      const updated = await findOrderByIdOrCode(order.id);
+      return res.json({
+        order: formatOrderRow(updated, user),
+        otpSms: otpSms ? { status: otpSms.status, channel: otpSms.channel || "email", error: otpSms.error || null } : null,
+      });
     } else if (user.role === "agent") {
       if (!user.is_approved) {
         return res.status(403).json({ message: "Your agent account is awaiting admin approval" });

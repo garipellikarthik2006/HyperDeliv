@@ -69,22 +69,48 @@ export function getWhatsAppConfig() {
 }
 
 export function getEmailConfig() {
+  const brevoKey = String(process.env.BREVO_API_KEY || "").trim();
+  const smtpUser = String(process.env.SMTP_USER || "").trim();
+  const brevoSender = String(process.env.BREVO_SENDER_EMAIL || smtpUser).trim();
+  const brevoSenderName = String(process.env.BREVO_SENDER_NAME || "HyperDeliv").trim();
+  const resendKey = String(process.env.RESEND_API_KEY || "").trim();
+  const resendFrom = String(process.env.RESEND_FROM || "").trim();
+
   const host = String(process.env.SMTP_HOST || "smtp.gmail.com").trim();
   const port = Number(process.env.SMTP_PORT || 465);
-  const user = String(process.env.SMTP_USER || "").trim();
   // Gmail App Passwords are often pasted with spaces: strip whitespace cleanly
   const pass = String(process.env.SMTP_PASS || "").replace(/\s+/g, "").trim();
-  const from = String(process.env.SMTP_FROM || "").trim() || (user ? `HyperDeliv <${user}>` : "");
+  const from = String(process.env.SMTP_FROM || "").trim() || (smtpUser ? `HyperDeliv <${smtpUser}>` : "");
 
-  const configured =
+  const hasBrevo = Boolean(brevoKey && !isPlaceholder(brevoKey) && brevoSender.includes("@") && !isPlaceholder(brevoSender));
+  const hasResend = Boolean(resendKey && !isPlaceholder(resendKey) && resendFrom && !isPlaceholder(resendFrom));
+  const hasSmtp =
     Boolean(host) &&
     Number.isFinite(port) &&
-    user.includes("@") &&
-    !isPlaceholder(user) &&
+    smtpUser.includes("@") &&
+    !isPlaceholder(smtpUser) &&
     pass.length >= 8 &&
     !isPlaceholder(pass);
 
-  return { configured, host, port, secure: port === 465, user, pass, from };
+  const provider = hasBrevo ? "brevo" : hasResend ? "resend" : hasSmtp ? "smtp" : null;
+  return {
+    configured: Boolean(provider),
+    provider,
+    hasBrevo,
+    hasResend,
+    hasSmtp,
+    brevoKey,
+    brevoSender,
+    brevoSenderName,
+    resendKey,
+    resendFrom,
+    host,
+    port,
+    secure: port === 465,
+    user: smtpUser,
+    pass,
+    from,
+  };
 }
 
 let cachedTransporter = null;
@@ -97,6 +123,9 @@ function getTransporter(cfg) {
     host: cfg.host,
     port: cfg.port,
     secure: cfg.secure,
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 10000,
     auth: {
       user: cfg.user,
       pass: cfg.pass,
@@ -186,27 +215,95 @@ export async function sendEmail({ to, subject, text, html }) {
   }
 
   if (!cfg.configured) {
-    console.warn(`[EMAIL NOT CONFIGURED] Configure SMTP_USER and SMTP_PASS (Gmail App Password) in .env to email ${maskEmail(recipient)}.`);
+    console.warn(`[EMAIL NOT CONFIGURED] Configure BREVO_API_KEY (recommended for Render Free HTTPS) or SMTP_USER/SMTP_PASS to email ${maskEmail(recipient)}.`);
     return {
       status: "not_configured",
-      error: "Email OTP is not configured yet. Add SMTP_USER and SMTP_PASS (Gmail App Password) in .env and restart the backend.",
+      error: "Email gateway is not configured yet. Add BREVO_API_KEY + BREVO_SENDER_EMAIL (recommended on Render) or SMTP_USER + SMTP_PASS.",
     };
   }
 
-  try {
-    const transporter = getTransporter(cfg);
-    const info = await transporter.sendMail({
-      from: cfg.from,
-      to: recipient,
-      subject,
-      text,
-      html: html || undefined,
-    });
-    return { status: "sent", messageId: info.messageId };
-  } catch (err) {
-    console.error("SMTP email send failed:", err.message);
-    return { status: "failed", error: err.message };
+  let lastError = "";
+
+  // 1. Primary HTTPS API: Brevo (port 443 — never blocked on Render Free; 300 free emails/day)
+  if (cfg.hasBrevo) {
+    try {
+      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+          "api-key": cfg.brevoKey,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          sender: { name: cfg.brevoSenderName, email: cfg.brevoSender },
+          to: [{ email: recipient }],
+          subject,
+          textContent: text || undefined,
+          htmlContent: html || undefined,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok) {
+        return { status: "sent", provider: "brevo", messageId: json.messageId || "brevo" };
+      }
+      lastError = json.message || `Brevo API error (${res.status})`;
+      console.error("Brevo email send failed:", lastError);
+    } catch (err) {
+      lastError = err.message || "Brevo request timed out";
+      console.error("Brevo email request failed:", lastError);
+    }
   }
+
+  // 2. Optional HTTPS API: Resend (port 443)
+  if (cfg.hasResend) {
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${cfg.resendKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: cfg.resendFrom,
+          to: [recipient],
+          subject,
+          text: text || undefined,
+          html: html || undefined,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok) {
+        return { status: "sent", provider: "resend", messageId: json.id || "resend" };
+      }
+      lastError = json.message || `Resend API error (${res.status})`;
+      console.error("Resend email send failed:", lastError);
+    } catch (err) {
+      lastError = err.message || "Resend request timed out";
+      console.error("Resend email request failed:", lastError);
+    }
+  }
+
+  // 3. Fallback: Direct SMTP (fast timeouts so blocked ports on Render Free never hang)
+  if (cfg.hasSmtp) {
+    try {
+      const transporter = getTransporter(cfg);
+      const info = await transporter.sendMail({
+        from: cfg.from,
+        to: recipient,
+        subject,
+        text,
+        html: html || undefined,
+      });
+      return { status: "sent", provider: "smtp", messageId: info.messageId };
+    } catch (err) {
+      lastError = err.message || "SMTP connection failed";
+      console.error("SMTP email send failed:", lastError);
+    }
+  }
+
+  return { status: "failed", error: lastError || "Email send failed" };
 }
 
 export async function sendSms({ to, body, otpCode = null }) {

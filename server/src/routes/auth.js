@@ -206,14 +206,14 @@ router.post(
     const rows = await query("SELECT * FROM users WHERE id = ? LIMIT 1", [insertResult.insertId]);
     const user = rows[0];
 
-    // Send real email verification OTP via Gmail SMTP (non-blocking if SMTP unconfigured)
-    let emailSent = false;
-    if (getEmailConfig().configured && !email.endsWith(".test") && !email.endsWith(".invalid")) {
-      const code = await issueAuthToken(user.id, "email_verify", user.email, 15);
-      const sent = await sendVerificationEmail(user, code);
-      emailSent = sent.status === "sent";
-    } else {
-      await issueAuthToken(user.id, "email_verify", user.email, 15);
+    // Issue verification token & dispatch email asynchronously so signup returns instantly
+    const verifyCode = await issueAuthToken(user.id, "email_verify", user.email, 15);
+    const canSendVerifyEmail =
+      getEmailConfig().configured && !email.endsWith(".test") && !email.endsWith(".invalid");
+    if (canSendVerifyEmail) {
+      sendVerificationEmail(user, verifyCode).catch((err) => {
+        console.error("Background verification email failed:", err.message);
+      });
     }
 
     const { token, refreshToken } = await createSessionAndTokens(user, req);
@@ -221,8 +221,9 @@ router.post(
     return res.status(201).json({
       token,
       refreshToken,
+      message: "Account created successfully",
       emailVerificationRequired: true,
-      emailSent,
+      emailSent: canSendVerifyEmail,
       user: sanitizeUser(user),
     });
   })

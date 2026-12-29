@@ -130,8 +130,14 @@ export default function VendorDashboardPage({ section = "orders" }) {
 
   const handleAccept = async (order) => {
     try {
-      await apiRequest(`/orders/${order.id}/accept`, { method: "POST" });
-      toast(`Accepted ${order.orderCode}`, "success");
+      const res = await apiRequest(`/orders/${order.id}/accept`, { method: "POST" });
+      if (res?.otpSms?.status === "sent") {
+        toast(`Accepted ${order.orderCode} — 4-digit OTP sent to customer's email!`, "success", 5000);
+      } else if (res?.otpSms?.status === "not_configured" || res?.otpSms?.status === "failed") {
+        toast(`Accepted ${order.orderCode}, but OTP email could not be sent: ${res.otpSms.error || "Check email gateway config."}`, "info", 6500);
+      } else {
+        toast(`Accepted ${order.orderCode}`, "success");
+      }
       loadData();
     } catch (err) {
       toast(err.message, "error");
