@@ -69,12 +69,9 @@ export function getWhatsAppConfig() {
 }
 
 export function getEmailConfig() {
-  const brevoKey = String(process.env.BREVO_API_KEY || "").trim();
+  const appsScriptUrl = String(process.env.GMAIL_APPS_SCRIPT_URL || "").trim();
+  const appsScriptSecret = String(process.env.GMAIL_APPS_SCRIPT_SECRET || "").trim();
   const smtpUser = String(process.env.SMTP_USER || "").trim();
-  const brevoSender = String(process.env.BREVO_SENDER_EMAIL || smtpUser).trim();
-  const brevoSenderName = String(process.env.BREVO_SENDER_NAME || "HyperDeliv").trim();
-  const resendKey = String(process.env.RESEND_API_KEY || "").trim();
-  const resendFrom = String(process.env.RESEND_FROM || "").trim();
 
   const host = String(process.env.SMTP_HOST || "smtp.gmail.com").trim();
   const port = Number(process.env.SMTP_PORT || 465);
@@ -82,8 +79,11 @@ export function getEmailConfig() {
   const pass = String(process.env.SMTP_PASS || "").replace(/\s+/g, "").trim();
   const from = String(process.env.SMTP_FROM || "").trim() || (smtpUser ? `HyperDeliv <${smtpUser}>` : "");
 
-  const hasBrevo = Boolean(brevoKey && !isPlaceholder(brevoKey) && brevoSender.includes("@") && !isPlaceholder(brevoSender));
-  const hasResend = Boolean(resendKey && !isPlaceholder(resendKey) && resendFrom && !isPlaceholder(resendFrom));
+  const hasAppsScript = Boolean(
+    /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/i.test(appsScriptUrl) &&
+      appsScriptSecret.length >= 8 &&
+      !isPlaceholder(appsScriptSecret)
+  );
   const hasSmtp =
     Boolean(host) &&
     Number.isFinite(port) &&
@@ -92,18 +92,14 @@ export function getEmailConfig() {
     pass.length >= 8 &&
     !isPlaceholder(pass);
 
-  const provider = hasBrevo ? "brevo" : hasResend ? "resend" : hasSmtp ? "smtp" : null;
+  const provider = hasAppsScript ? "gmail_apps_script" : hasSmtp ? "smtp" : null;
   return {
     configured: Boolean(provider),
     provider,
-    hasBrevo,
-    hasResend,
+    hasAppsScript,
     hasSmtp,
-    brevoKey,
-    brevoSender,
-    brevoSenderName,
-    resendKey,
-    resendFrom,
+    appsScriptUrl,
+    appsScriptSecret,
     host,
     port,
     secure: port === 465,
@@ -215,77 +211,55 @@ export async function sendEmail({ to, subject, text, html }) {
   }
 
   if (!cfg.configured) {
-    console.warn(`[EMAIL NOT CONFIGURED] Configure BREVO_API_KEY (recommended for Render Free HTTPS) or SMTP_USER/SMTP_PASS to email ${maskEmail(recipient)}.`);
+    console.warn(`[EMAIL NOT CONFIGURED] Configure GMAIL_APPS_SCRIPT_URL + GMAIL_APPS_SCRIPT_SECRET (for Render Free) or SMTP_USER + SMTP_PASS to email ${maskEmail(recipient)}.`);
     return {
       status: "not_configured",
-      error: "Email gateway is not configured yet. Add BREVO_API_KEY + BREVO_SENDER_EMAIL (recommended on Render) or SMTP_USER + SMTP_PASS.",
+      error: "Email gateway is not configured yet. Add GMAIL_APPS_SCRIPT_URL + GMAIL_APPS_SCRIPT_SECRET (Render Free) or SMTP_USER + SMTP_PASS.",
     };
   }
 
   let lastError = "";
 
-  // 1. Primary HTTPS API: Brevo (port 443 — never blocked on Render Free; 300 free emails/day)
-  if (cfg.hasBrevo) {
+  // 1. Primary HTTPS relay: Google Apps Script (sends from your own Gmail over port 443 — works on Render Free!)
+  if (cfg.hasAppsScript) {
     try {
-      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      const res = await fetch(cfg.appsScriptUrl, {
         method: "POST",
-        headers: {
-          "api-key": cfg.brevoKey,
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        redirect: "follow",
         body: JSON.stringify({
-          sender: { name: cfg.brevoSenderName, email: cfg.brevoSender },
-          to: [{ email: recipient }],
+          secret: cfg.appsScriptSecret,
+          to: recipient,
           subject,
-          textContent: text || undefined,
-          htmlContent: html || undefined,
+          text: text || "",
+          html: html || "",
+          senderName: "HyperDeliv",
         }),
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(15000),
       });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok) {
-        return { status: "sent", provider: "brevo", messageId: json.messageId || "brevo" };
+      const raw = await res.text();
+      let json = null;
+      try {
+        json = JSON.parse(raw);
+      } catch {
+        json = null;
       }
-      lastError = json.message || `Brevo API error (${res.status})`;
-      console.error("Brevo email send failed:", lastError);
+      if (res.ok && json?.ok) {
+        return { status: "sent", provider: "gmail_apps_script", messageId: json.id || "apps_script" };
+      }
+      lastError =
+        json?.error ||
+        (!json && /<!doctype|<html/i.test(raw)
+          ? "Apps Script returned HTML — make sure Web App access is set to 'Anyone'."
+          : `Apps Script error (${res.status})`);
+      console.error("Gmail Apps Script send failed:", lastError);
     } catch (err) {
-      lastError = err.message || "Brevo request timed out";
-      console.error("Brevo email request failed:", lastError);
+      lastError = err.message || "Gmail Apps Script request timed out";
+      console.error("Gmail Apps Script request failed:", lastError);
     }
   }
 
-  // 2. Optional HTTPS API: Resend (port 443)
-  if (cfg.hasResend) {
-    try {
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${cfg.resendKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: cfg.resendFrom,
-          to: [recipient],
-          subject,
-          text: text || undefined,
-          html: html || undefined,
-        }),
-        signal: AbortSignal.timeout(10000),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok) {
-        return { status: "sent", provider: "resend", messageId: json.id || "resend" };
-      }
-      lastError = json.message || `Resend API error (${res.status})`;
-      console.error("Resend email send failed:", lastError);
-    } catch (err) {
-      lastError = err.message || "Resend request timed out";
-      console.error("Resend email request failed:", lastError);
-    }
-  }
-
-  // 3. Fallback: Direct SMTP (fast timeouts so blocked ports on Render Free never hang)
+  // 2. Fallback: Direct Nodemailer Gmail SMTP (used on local Docker / VPS / paid Render; fast timeouts)
   if (cfg.hasSmtp) {
     try {
       const transporter = getTransporter(cfg);

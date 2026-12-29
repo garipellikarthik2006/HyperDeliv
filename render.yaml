@@ -48,9 +48,9 @@ services:
         sync: false
       - key: SMTP_FROM
         sync: false
-      - key: BREVO_API_KEY
+      - key: GMAIL_APPS_SCRIPT_URL
         sync: false
-      - key: BREVO_SENDER_EMAIL
+      - key: GMAIL_APPS_SCRIPT_SECRET
         sync: false
 
   - type: web
