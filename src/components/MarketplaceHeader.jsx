@@ -287,10 +287,6 @@ export default function MarketplaceHeader({ minimal = false }) {
 
   return (
     <>
-      {settings?.announcementBanner && (
-        <div className="promo-strip">{settings.announcementBanner}</div>
-      )}
-
       <header className="mp-header">
         <div className="mp-header-inner">
           <Link to={user ? getHomeRouteForRole(user.role) : "/"} className="mp-brand">

@@ -16,7 +16,7 @@ const DEFAULT_SETTINGS = [
   ["hub_lat", "17.4325"],
   ["hub_lng", "78.4071"],
   ["operational_hours", "07:00 - 23:00"],
-  ["announcement_banner", "Fast local delivery for home-cooked food, parcels, and printouts."],
+  ["announcement_banner", ""],
 ];
 
 const DEMO_USERS = [

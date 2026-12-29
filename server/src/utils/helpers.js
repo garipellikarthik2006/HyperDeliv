@@ -66,8 +66,7 @@ export async function getSettingsMap() {
     hubLat: Number(map.hub_lat ?? 17.4325),
     hubLng: Number(map.hub_lng ?? 78.4071),
     operationalHours: map.operational_hours ?? "07:00 - 23:00",
-    announcementBanner:
-      map.announcement_banner ?? "Fast local delivery for home-cooked food, parcels, and printouts.",
+    announcementBanner: map.announcement_banner ?? "",
   };
 }
 
