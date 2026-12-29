@@ -50,7 +50,7 @@ export default function HomePage() {
         )}
       </HeroAnimatedScene>
 
-      <div className="wrap stack-xl" style={{ paddingTop: "3.25rem", paddingBottom: "2.5rem" }}>
+      <div className="wrap stack-xl" style={{ paddingTop: "3.25rem", paddingBottom: "1rem" }}>
         <div className="trust-bar">
           <div className="row">
             <span className="kpi-icon kpi-icon-orange"><Clock size={20} /></span>
@@ -58,7 +58,7 @@ export default function HomePage() {
           </div>
           <div className="row">
             <span className="kpi-icon kpi-icon-green"><ShieldCheck size={20} /></span>
-            <div><strong className="text-sm">OTP Handover</strong><div className="text-xs text-muted">Never exposed on screen</div></div>
+            <div><strong className="text-sm">OTP Handover</strong><div className="text-xs text-muted">Private email verification</div></div>
           </div>
           <div className="row">
             <span className="kpi-icon kpi-icon-indigo"><Star size={20} /></span>
@@ -73,9 +73,13 @@ export default function HomePage() {
         <section className="stack">
           <div className="row-between">
             <div>
+              <span className="hd-eyebrow">Departments</span>
               <h2>Shop by Service</h2>
               <p className="text-sm text-muted">Pick a department to browse live kitchens, print shops, or courier pickup.</p>
             </div>
+            <Link to={user ? "/search" : "/stores"} className="btn btn-outline btn-sm">
+              Browse All <ArrowRight size={14} />
+            </Link>
           </div>
           <div className="grid-3">
             <Link to={user ? "/food" : "/login"} className="dept-tile">
@@ -85,6 +89,7 @@ export default function HomePage() {
               <div className="dept-tile-body">
                 <h3>Home-Cooked Food</h3>
                 <p>Fresh tiffins, thalis, and biryani from local kitchens.</p>
+                <span className="dept-tile-link">Order meals <ArrowRight size={13} /></span>
               </div>
             </Link>
 
@@ -95,6 +100,7 @@ export default function HomePage() {
               <div className="dept-tile-body">
                 <h3>Local Parcels</h3>
                 <p>Send documents, gifts, or essentials across town.</p>
+                <span className="dept-tile-link">Book pickup <ArrowRight size={13} /></span>
               </div>
             </Link>
 
@@ -105,6 +111,7 @@ export default function HomePage() {
               <div className="dept-tile-body">
                 <h3>Online Printing</h3>
                 <p>Upload PDFs, choose binding, get prints delivered.</p>
+                <span className="dept-tile-link">Upload PDF <ArrowRight size={13} /></span>
               </div>
             </Link>
           </div>
@@ -112,6 +119,7 @@ export default function HomePage() {
 
         <section className="stack">
           <div>
+            <span className="hd-eyebrow">How It Works</span>
             <h2>Built on Verified Trust</h2>
             <p className="text-sm text-muted">
               Every order follows a transparent chain from shop to rider to your doorstep.
@@ -129,7 +137,7 @@ export default function HomePage() {
                     <span className="how-step-num">STEP {step.num}</span>
                   </div>
                   <h3 style={{ fontSize: "1.14rem", marginTop: "0.2rem" }}>{step.title}</h3>
-                  <p className="text-sm text-secondary" style={{ lineHeight: 1.58 }}>{step.desc}</p>
+                  <p className="text-sm text-secondary" style={{ lineHeight: 1.6 }}>{step.desc}</p>
                 </article>
               );
             })}
@@ -138,6 +146,7 @@ export default function HomePage() {
 
         <section className="stack">
           <div>
+            <span className="hd-eyebrow">Ecosystem</span>
             <h2>Dedicated Partner Workspaces</h2>
             <p className="text-sm text-muted">Every role has a tailored multi-page portal built for speed.</p>
           </div>
@@ -161,6 +170,21 @@ export default function HomePage() {
               );
             })}
           </div>
+        </section>
+
+        <section className="hd-closing-cta">
+          <div className="stack-xs">
+            <span className="portal-banner-eyebrow" style={{ marginBottom: 0 }}>
+              <Zap size={13} /> Ready when your neighborhood is
+            </span>
+            <h2>One platform for meals, parcels &amp; doorstep prints.</h2>
+            <p className="text-sm">
+              Install HyperDeliv on your phone right from your browser, verify handovers with private Email OTP, and track every trip live.
+            </p>
+          </div>
+          <Link to={user ? getHomeRouteForRole(user.role) : "/stores"} className="btn btn-primary btn-lg">
+            {user ? "Go to Workspace" : "Explore Local Stores"} <ArrowRight size={17} />
+          </Link>
         </section>
       </div>
     </div>

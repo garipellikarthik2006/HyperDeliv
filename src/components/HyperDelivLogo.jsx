@@ -1,6 +1,11 @@
+import { useId } from "react";
+
 export function HyperDelivMark({ size = 38, className = "" }) {
-  const gradId = `hd-logo-grad-${size}`;
-  const shineId = `hd-logo-shine-${size}`;
+  const uid = useId().replace(/:/g, "");
+  const bgGradId = `hd-bg-${uid}`;
+  const sheenGradId = `hd-sheen-${uid}`;
+  const sparkGradId = `hd-spark-${uid}`;
+
   return (
     <svg
       width={size}
@@ -10,50 +15,64 @@ export function HyperDelivMark({ size = 38, className = "" }) {
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
-      style={{ flexShrink: 0, display: "block", borderRadius: Math.round(size * 0.28), boxShadow: "0 8px 20px rgba(255, 69, 28, 0.34)" }}
+      style={{
+        flexShrink: 0,
+        display: "block",
+        borderRadius: Math.round(size * 0.29),
+        boxShadow: "0 10px 24px -6px rgba(255, 61, 16, 0.42), 0 2px 6px rgba(15, 23, 42, 0.08)",
+      }}
     >
       <defs>
-        <linearGradient id={gradId} x1="4" y1="2" x2="60" y2="62" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FF8A2B" />
-          <stop offset="48%" stopColor="#FF471A" />
+        <linearGradient id={bgGradId} x1="6" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FF7A1A" />
+          <stop offset="46%" stopColor="#FF3D14" />
           <stop offset="100%" stopColor="#D61F45" />
         </linearGradient>
-        <linearGradient id={shineId} x1="0" y1="0" x2="0" y2="34" gradientUnits="userSpaceOnUse">
+        <linearGradient id={sheenGradId} x1="32" y1="0" x2="32" y2="34" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.34" />
           <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
         </linearGradient>
+        <linearGradient id={sparkGradId} x1="40" y1="12" x2="52" y2="24" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFF7CC" />
+          <stop offset="100%" stopColor="#FFD166" />
+        </linearGradient>
       </defs>
 
-      {/* Squircle emblem base */}
-      <rect width="64" height="64" rx="18" fill={`url(#${gradId})`} />
-      <rect x="2" y="2" width="60" height="30" rx="16" fill={`url(#${shineId})`} />
-      <rect x="1" y="1" width="62" height="62" rx="17" stroke="rgba(255,255,255,0.28)" strokeWidth="2" />
+      {/* Continuous squircle base */}
+      <rect width="64" height="64" rx="18.5" fill={`url(#${bgGradId})`} />
+      {/* Subtle overhead glass sheen */}
+      <rect x="1.5" y="1.5" width="61" height="30" rx="17" fill={`url(#${sheenGradId})`} />
+      {/* Crisp inner hairline rim */}
+      <rect x="1" y="1" width="62" height="62" rx="17.5" stroke="rgba(255,255,255,0.28)" strokeWidth="1.8" />
 
-      {/* Speed motion lines (left) */}
-      <rect x="9" y="23" width="10" height="3.6" rx="1.8" fill="#FFFFFF" fillOpacity="0.82" />
-      <rect x="6" y="30.2" width="13" height="3.6" rx="1.8" fill="#FFFFFF" fillOpacity="0.58" />
-      <rect x="11" y="37.4" width="8" height="3.6" rx="1.8" fill="#FFFFFF" fillOpacity="0.4" />
-
-      {/* Isometric folded express box + dynamic directional chevron forming a sleek "D / Wing" */}
+      {/* Minimalist sculpted H-velocity monogram (forward arrow integrated into negative space) */}
+      {/* Left aerodynamic pillar */}
       <path
-        d="M25 16L43.5 16C50.4 16 55 21.8 53.2 29.5C51.5 36.8 45.6 46 37.5 48H21L25 16Z"
+        d="M15.5 47L21.5 18.5C22 16.4 23.8 15 25.9 15H29.6C30.8 15 31.6 16.1 31.3 17.3L25.2 46.2C24.8 47.8 23.4 49 21.7 49H17.3C16 49 15.2 48.2 15.5 47Z"
         fill="#FFFFFF"
-        fillOpacity="0.98"
       />
-      {/* Cutout dynamic lightning-wing / pin notch inside the mark */}
+      {/* Forward sweeping velocity crossbar + right pillar ribbon */}
       <path
-        d="M31 24H41.5C44.4 24 45.9 26.2 45.2 29.2C44.5 32.2 42 34.8 39 34.8H35.2L33.5 42L27.5 42L31 24Z"
-        fill={`url(#${gradId})`}
+        d="M27.8 31.2C28.2 29.4 29.8 28.2 31.6 28.2H39.6L41.8 17.6C42.2 16 43.6 15 45.2 15H47.6C48.9 15 49.8 16.2 49.5 17.5L43.5 46.2C43.1 47.8 41.7 49 40 49H36.2C34.9 49 34 47.8 34.3 46.5L36.7 35.4H29.4C28.2 35.4 27.5 32.8 27.8 31.2Z"
+        fill="#FFFFFF"
       />
-      {/* Crisp forward spark dot */}
-      <circle cx="49.5" cy="46.5" r="4" fill="#FFE08A" />
+      {/* Crisp forward-direction spark cleanly beside right pillar */}
+      <path
+        d="M48.5 27.6L56.2 32L48.5 36.4L50.4 32L48.5 27.6Z"
+        fill={`url(#${sparkGradId})`}
+      />
     </svg>
   );
 }
 
-export default function HyperDelivLogo({ size = 38, showText = true, light = false, fontSize = "1.28rem" }) {
+export default function HyperDelivLogo({
+  size = 38,
+  showText = true,
+  light = false,
+  fontSize = "1.28rem",
+}) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.58rem", lineHeight: 1 }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.62rem", lineHeight: 1 }}>
       <HyperDelivMark size={size} />
       {showText && (
         <span
@@ -61,8 +80,8 @@ export default function HyperDelivLogo({ size = 38, showText = true, light = fal
             fontFamily: "var(--font-display)",
             fontWeight: 800,
             fontSize,
-            letterSpacing: "-0.035em",
-            color: light ? "#FFFFFF" : "var(--text)",
+            letterSpacing: "-0.04em",
+            color: light ? "#FFFFFF" : "var(--ink)",
             display: "inline-flex",
             alignItems: "baseline",
           }}
@@ -71,8 +90,8 @@ export default function HyperDelivLogo({ size = 38, showText = true, light = fal
           <span
             style={{
               background: light
-                ? "linear-gradient(90deg, #FF9E6D 0%, #FFD166 100%)"
-                : "linear-gradient(90deg, #FF471A 0%, #E11D48 100%)",
+                ? "linear-gradient(95deg, #FFAD75 0%, #FFD166 100%)"
+                : "linear-gradient(95deg, #FF551A 0%, #E11D48 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",

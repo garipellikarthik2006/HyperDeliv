@@ -10,17 +10,17 @@
   --indigo: #4338ca;
   --indigo-soft: #eef2ff;
   --gold: #d97706;
-  --bg: #f6f7f9;
+  --bg: #f7f8fa;
   --surface: #ffffff;
-  --surface-alt: #f1f3f6;
+  --surface-alt: #f2f4f7;
   --surface-hover: #f8fafc;
-  --ink: #0b1220;
+  --ink: #0a0f1d;
   --text: #111827;
-  --text-secondary: #3f4b5e;
+  --text-secondary: #3e4a5e;
   --text-muted: #64748b;
-  --border: #e6e9ef;
-  --border-strong: #cfd6e2;
-  --ring: rgba(15, 23, 42, 0.06);
+  --border: #e7ebf2;
+  --border-strong: #cdd5e2;
+  --ring: rgba(15, 23, 42, 0.055);
   --success: #047857;
   --success-bg: #dcfce7;
   --warning: #a16207;
@@ -29,14 +29,14 @@
   --danger-bg: #fee2e2;
   --info: #1d4ed8;
   --info-bg: #dbeafe;
-  --radius-sm: 10px;
-  --radius: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
+  --radius-sm: 11px;
+  --radius: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 30px;
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 0 0 1px var(--ring), 0 6px 20px -10px rgba(15, 23, 42, 0.08);
-  --shadow: 0 0 0 1px var(--ring), 0 18px 42px -18px rgba(15, 23, 42, 0.14);
-  --shadow-lg: 0 0 0 1px rgba(15, 23, 42, 0.06), 0 32px 72px -20px rgba(15, 23, 42, 0.22);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 22px -10px rgba(15, 23, 42, 0.075);
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 20px 48px -18px rgba(15, 23, 42, 0.13);
+  --shadow-lg: 0 0 0 1px rgba(15, 23, 42, 0.05), 0 36px 80px -22px rgba(15, 23, 42, 0.22);
   --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
@@ -62,11 +62,9 @@ body {
   margin: 0;
   font-family: var(--font);
   background:
-    radial-gradient(circle at 12% 0%, rgba(255, 77, 21, 0.048), transparent 34%),
-    radial-gradient(circle at 90% 4%, rgba(5, 150, 105, 0.04), transparent 30%),
-    radial-gradient(rgba(15, 23, 42, 0.032) 1px, transparent 1px),
+    radial-gradient(ellipse 900px 520px at 8% -4%, rgba(255, 77, 21, 0.045), transparent 65%),
+    radial-gradient(ellipse 800px 460px at 94% 2%, rgba(5, 150, 105, 0.038), transparent 62%),
     var(--bg);
-  background-size: auto, auto, 24px 24px, auto;
   color: var(--text);
   line-height: 1.52;
   -webkit-font-smoothing: antialiased;

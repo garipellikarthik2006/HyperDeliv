@@ -27,11 +27,11 @@
   position: sticky;
   top: 0;
   z-index: 60;
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: saturate(190%) blur(20px);
-  -webkit-backdrop-filter: saturate(190%) blur(20px);
-  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 8px 28px -18px rgba(15, 23, 42, 0.14);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: saturate(200%) blur(22px);
+  -webkit-backdrop-filter: saturate(200%) blur(22px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.065);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 10px 30px -20px rgba(15, 23, 42, 0.16);
 }
 
 .mp-header-inner {
@@ -496,10 +496,10 @@
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding: 3.75rem var(--gutter) 2.5rem;
+  padding: 4rem var(--gutter) 2.75rem;
   display: grid;
-  grid-template-columns: 1.9fr 1fr 1fr 1fr;
-  gap: 2.5rem;
+  grid-template-columns: 1.9fr repeat(4, minmax(0, 1fr));
+  gap: 2.25rem;
 }
 
 .mp-footer h4 {
@@ -539,6 +539,12 @@
 
 .mp-location-mobile-bar {
   display: none;
+}
+
+@media (max-width: 1180px) {
+  .mp-footer-inner {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 1020px) {

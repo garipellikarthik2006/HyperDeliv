@@ -224,8 +224,22 @@ export default function SupportChatbot() {
               gap: "0.5rem",
             }}
           >
-            <span className="row" style={{ gap: "0.55rem", minWidth: 0 }}>
-              <Bot size={19} style={{ color: "#ff9b74", flexShrink: 0 }} />
+            <span className="row" style={{ gap: "0.6rem", minWidth: 0 }}>
+              <span
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 11,
+                  background: "linear-gradient(135deg, #ff7a1a 0%, #ff3d14 100%)",
+                  display: "grid",
+                  placeItems: "center",
+                  color: "#fff",
+                  flexShrink: 0,
+                  boxShadow: "0 6px 14px rgba(255, 61, 20, 0.35)",
+                }}
+              >
+                <Bot size={18} />
+              </span>
               <div style={{ minWidth: 0 }}>
                 <div className="text-sm font-bold" style={{ lineHeight: 1.2 }}>{cfg.title}</div>
                 <div className="text-xs" style={{ color: "rgba(226,232,240,0.75)", fontSize: "0.69rem" }}>{cfg.badge}</div>
@@ -298,7 +312,13 @@ export default function SupportChatbot() {
                 )}
               </div>
             ))}
-            {busy && <span className="text-xs text-muted">Checking live data...</span>}
+            {busy && (
+              <div className="hd-typing-dots" aria-label="Checking live data">
+                <span />
+                <span />
+                <span />
+              </div>
+            )}
             <div ref={endRef} />
           </div>
 
@@ -371,13 +391,13 @@ export default function SupportChatbot() {
           height: 48,
           padding: "0 1rem",
           borderRadius: 999,
-          border: "none",
           background: "linear-gradient(135deg, #0b1220 0%, #ff4d15 140%)",
           color: "#fff",
           fontWeight: 700,
           fontSize: "0.84rem",
           cursor: "pointer",
-          boxShadow: "0 12px 28px rgba(11, 18, 32, 0.34)",
+          boxShadow: "0 14px 32px rgba(255, 61, 20, 0.28), 0 8px 20px rgba(11, 18, 32, 0.3)",
+          border: "1px solid rgba(255, 255, 255, 0.16)",
         }}
       >
         <Bot size={18} />
