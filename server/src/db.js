@@ -326,6 +326,15 @@ export async function initDatabase() {
   await query(
     "UPDATE users SET vendor_kyc_status = 'verified' WHERE email IN ('foodvendor@demo.com','printvendor@demo.com') AND vendor_kyc_status = 'not_submitted'"
   );
+
+  // Vendor shop/signature photo URL migration
+  const vendorPhotoCols = await query(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'vendor_photo_url'`
+  );
+  if (vendorPhotoCols.length === 0) {
+    await query("ALTER TABLE users ADD COLUMN vendor_photo_url VARCHAR(500) NULL AFTER vendor_business_name");
+  }
 }
 
 export async function closeDatabase() {

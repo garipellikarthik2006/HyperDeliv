@@ -48,7 +48,7 @@ function estimatePrintEta(shopId) {
 
 async function fetchEnrichedCatalog() {
   const vendors = await query(
-    `SELECT id, full_name, vendor_business_name, phone, bio, is_online
+    `SELECT id, full_name, vendor_business_name, vendor_photo_url, phone, bio, is_online
      FROM users
      WHERE role = 'food_vendor' AND is_approved = 1 AND is_active = 1
      ORDER BY is_online DESC, vendor_business_name ASC`
@@ -110,6 +110,7 @@ async function fetchEnrichedCatalog() {
       id: v.id,
       name: v.vendor_business_name || v.full_name,
       ownerName: v.full_name,
+      photoUrl: v.vendor_photo_url || "",
       phone: v.phone || "",
       bio: v.bio || "",
       isOnline: Boolean(v.is_online),
@@ -121,7 +122,7 @@ async function fetchEnrichedCatalog() {
   });
 
   const shopRows = await query(
-    `SELECT u.id, u.full_name, u.vendor_business_name, u.phone, u.bio, u.is_online,
+    `SELECT u.id, u.full_name, u.vendor_business_name, u.vendor_photo_url, u.phone, u.bio, u.is_online,
             COALESCE(r.bw_per_page, 3.00) AS bw_per_page,
             COALESCE(r.color_per_page, 8.00) AS color_per_page,
             COALESCE(r.binding_fee, 25.00) AS binding_fee
@@ -135,6 +136,7 @@ async function fetchEnrichedCatalog() {
     id: s.id,
     name: s.vendor_business_name || s.full_name,
     ownerName: s.full_name,
+    photoUrl: s.vendor_photo_url || "",
     phone: s.phone || "",
     bio: s.bio || "",
     isOnline: Boolean(s.is_online),
@@ -207,7 +209,7 @@ router.get(
 
     const rows = await query(
       `SELECT m.*,
-              u.id AS vendor_user_id, u.full_name AS vendor_full_name, u.vendor_business_name,
+              u.id AS vendor_user_id, u.full_name AS vendor_full_name, u.vendor_business_name, u.vendor_photo_url,
               u.bio AS vendor_bio, u.phone AS vendor_phone, u.is_online AS vendor_online,
               COALESCE(AVG(r.rating), 0) AS avg_rating,
               COUNT(r.id) AS review_count
@@ -263,6 +265,7 @@ router.get(
       kitchen: {
         id: row.vendor_user_id,
         name: row.vendor_business_name || row.vendor_full_name,
+        photoUrl: row.vendor_photo_url || "",
         bio: row.vendor_bio || "",
         phone: row.vendor_phone || "",
         isOnline: Boolean(row.vendor_online),

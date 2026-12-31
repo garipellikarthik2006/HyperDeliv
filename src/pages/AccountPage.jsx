@@ -22,6 +22,7 @@ import { apiRequest, clearToken, exportMyData } from "../lib/api.js";
 import { getExistingPushSubscription, isPushSupported, subscribeToWebPush, unsubscribeFromWebPush } from "../lib/push.js";
 import { formatDateTime, formatRole } from "../lib/format.js";
 import LocationMapPicker from "../components/LocationMapPicker.jsx";
+import VendorPhotoUploadField from "../components/VendorPhotoUploadField.jsx";
 
 export default function AccountPage({ section = "profile" }) {
   const { user, refreshUser, logout } = useAuth();
@@ -33,6 +34,7 @@ export default function AccountPage({ section = "profile" }) {
     phone: user?.phone || "",
     bio: user?.bio || "",
     vendorBusinessName: user?.vendorBusinessName || "",
+    vendorPhotoUrl: user?.vendorPhotoUrl || "",
     vehicleType: user?.vehicleType || "",
     vehicleNumber: user?.vehicleNumber || "",
     whatsappOptIn: Boolean(user?.whatsappOptIn),
@@ -344,10 +346,17 @@ export default function AccountPage({ section = "profile" }) {
             </div>
 
             {(user?.role === "food_vendor" || user?.role === "print_vendor") && (
-              <div className="field">
-                <label>Business / Shop Name</label>
-                <input className="input" value={profile.vendorBusinessName} onChange={(e) => setProfile({ ...profile, vendorBusinessName: e.target.value })} />
-              </div>
+              <>
+                <div className="field">
+                  <label>Business / Shop Name</label>
+                  <input className="input" value={profile.vendorBusinessName} onChange={(e) => setProfile({ ...profile, vendorBusinessName: e.target.value })} />
+                </div>
+                <VendorPhotoUploadField
+                  role={user.role}
+                  value={profile.vendorPhotoUrl}
+                  onChange={(url) => setProfile((prev) => ({ ...prev, vendorPhotoUrl: url }))}
+                />
+              </>
             )}
 
             {user?.role === "agent" && (

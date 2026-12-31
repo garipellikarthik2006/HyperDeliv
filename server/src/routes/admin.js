@@ -96,7 +96,7 @@ router.get(
     const roleFilter = req.query.role ? String(req.query.role).trim() : "";
     const search = req.query.search ? String(req.query.search).trim() : "";
 
-    let sql = `SELECT id, full_name, email, phone, role, vendor_business_name, vehicle_type, vehicle_number,
+    let sql = `SELECT id, full_name, email, phone, role, vendor_business_name, vendor_photo_url, vehicle_type, vehicle_number,
                       is_approved, is_active, is_online, current_lat, current_lng, bio,
                       email_verified, oauth_provider, two_factor_enabled, failed_login_attempts,
                       locked_until, admin_sub_role, deleted_at, created_at

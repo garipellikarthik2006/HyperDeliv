@@ -58,7 +58,7 @@ export default function FoodMenuPage() {
   return (
     <div className="wrap stack-lg">
       <div className="kitchen-cover">
-        <img src={getKitchenImage(kitchen.name)} alt={kitchen.name} />
+        <img src={getKitchenImage(kitchen.name, 0, kitchen.photoUrl)} alt={kitchen.name} />
         <div className="kitchen-cover-overlay" />
         <div className="kitchen-cover-content">
           <div className="stack-xs">

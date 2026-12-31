@@ -17,6 +17,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { apiRequest, downloadAuthorizedFile } from "../lib/api.js";
 import { formatCurrency, formatDateTime, formatRole, formatStatus } from "../lib/format.js";
+import { resolveUploadedUrl } from "../lib/media.js";
 import { ServiceBadge, StatusBadge } from "../components/StatusBadge.jsx";
 
 export default function AdminDashboardPage({ section = "overview" }) {
@@ -298,8 +299,19 @@ export default function AdminDashboardPage({ section = "overview" }) {
                 {users.map((u) => (
                   <tr key={u.id}>
                     <td>
-                      <div className="font-semibold">{u.fullName}</div>
-                      {u.vendorBusinessName && <div className="text-xs text-muted">{u.vendorBusinessName}</div>}
+                      <div className="row" style={{ gap: "0.6rem", alignItems: "center" }}>
+                        {u.vendorPhotoUrl && (
+                          <img
+                            src={resolveUploadedUrl(u.vendorPhotoUrl)}
+                            alt={u.vendorBusinessName || u.fullName}
+                            style={{ width: 38, height: 38, borderRadius: 8, objectFit: "cover", flexShrink: 0 }}
+                          />
+                        )}
+                        <div>
+                          <div className="font-semibold">{u.fullName}</div>
+                          {u.vendorBusinessName && <div className="text-xs text-muted">{u.vendorBusinessName}</div>}
+                        </div>
+                      </div>
                     </td>
                     <td>
                       <div className="row-wrap" style={{ gap: "0.3rem" }}>

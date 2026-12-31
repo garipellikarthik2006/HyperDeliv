@@ -230,7 +230,7 @@ export default function DashboardPage() {
               >
                 <FavoriteButton entityType="kitchen" entityId={k.id} label={k.name} floating />
                 <div className="store-card-media">
-                  <img src={getKitchenImage(k.name, idx)} alt={k.name} />
+                  <img src={getKitchenImage(k.name, idx, k.photoUrl)} alt={k.name} />
                   <span className={`store-media-chip ${k.isOnline ? "open" : ""}`} style={{ right: 54 }}>
                     {k.isOnline ? "Open Now" : "Closed"}
                   </span>

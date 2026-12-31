@@ -4,7 +4,7 @@ import { ArrowRight, Heart, Printer, Star, Store } from "lucide-react";
 import { useFavorites } from "../context/FavoritesContext.jsx";
 import { useOrderDraft } from "../context/OrderDraftContext.jsx";
 import { formatCurrency } from "../lib/format.js";
-import { getDishImage, getKitchenImage, MEDIA } from "../lib/media.js";
+import { getDishImage, getKitchenImage, getPrintShopImage } from "../lib/media.js";
 import FavoriteButton from "../components/FavoriteButton.jsx";
 
 export default function FavoritesPage() {
@@ -104,7 +104,7 @@ export default function FavoritesPage() {
                   <div key={k.id} className="store-card" style={{ position: "relative" }}>
                     <FavoriteButton entityType="kitchen" entityId={k.id} label={k.name} floating />
                     <div className="store-card-media">
-                      <img src={getKitchenImage(k.name, idx)} alt={k.name} />
+                      <img src={getKitchenImage(k.name, idx, k.photoUrl)} alt={k.name} />
                       <span className={`store-media-chip ${k.isOnline ? "open" : ""}`} style={{ right: 54 }}>
                         {k.isOnline ? "Open Now" : "Closed"}
                       </span>
@@ -135,7 +135,7 @@ export default function FavoritesPage() {
                   <div key={s.id} className="store-card" style={{ position: "relative" }}>
                     <FavoriteButton entityType="print_shop" entityId={s.id} label={s.name} floating />
                     <div className="store-card-media" style={{ height: 170 }}>
-                      <img src={MEDIA.servicePrint} alt={s.name} />
+                      <img src={getPrintShopImage(s.photoUrl)} alt={s.name} />
                     </div>
                     <div className="store-card-body">
                       <strong>{s.name}</strong>

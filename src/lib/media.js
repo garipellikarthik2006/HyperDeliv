@@ -13,18 +13,43 @@ export const MEDIA = {
   heroDelivery,
 };
 
-function resolveUploadedUrl(url) {
+export function resolveUploadedUrl(url) {
   if (!url) return "";
   if (/^https?:\/\//i.test(url) || url.startsWith("data:")) return url;
   if (url.startsWith("/api/")) return apiUrl(url.replace(/^\/api/, ""));
   return url;
 }
 
-export function getKitchenImage(kitchenName = "", index = 0) {
+export function getKitchenImage(kitchenName = "", index = 0, photoUrl = "") {
+  if (kitchenName && typeof kitchenName === "object") {
+    const obj = kitchenName;
+    if (obj.photoUrl) return resolveUploadedUrl(obj.photoUrl);
+    return getKitchenImage(obj.name || "", index, "");
+  }
+  if (photoUrl) {
+    return resolveUploadedUrl(photoUrl);
+  }
   const lower = String(kitchenName).toLowerCase();
   if (lower.includes("spice") || lower.includes("biryani")) return kitchenBiryani;
   if (lower.includes("amma") || lower.includes("thali")) return kitchenThali;
   return index % 2 === 0 ? kitchenThali : kitchenBiryani;
+}
+
+export function getPrintShopImage(photoUrl = "") {
+  if (photoUrl) {
+    return resolveUploadedUrl(photoUrl);
+  }
+  return servicePrint;
+}
+
+export function getStoreImage(store = {}, index = 0) {
+  if (store?.photoUrl) {
+    return resolveUploadedUrl(store.photoUrl);
+  }
+  if (store?.role === "print_vendor") {
+    return servicePrint;
+  }
+  return getKitchenImage(store?.name || "", index);
 }
 
 export function getDishImage(dish = {}) {

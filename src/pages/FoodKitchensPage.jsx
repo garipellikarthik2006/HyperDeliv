@@ -92,7 +92,7 @@ export default function FoodKitchensPage() {
             <article key={kitchen.id} className="store-card" style={{ position: "relative" }}>
               <FavoriteButton entityType="kitchen" entityId={kitchen.id} label={kitchen.name} floating />
               <div className="store-card-media" style={{ height: 220 }}>
-                <img src={getKitchenImage(kitchen.name, idx)} alt={kitchen.name} />
+                <img src={getKitchenImage(kitchen.name, idx, kitchen.photoUrl)} alt={kitchen.name} />
                 <span className={`store-media-chip ${kitchen.isOnline ? "open" : ""}`} style={{ right: 54 }}>
                   {kitchen.isOnline ? "Accepting Orders" : "Offline"}
                 </span>

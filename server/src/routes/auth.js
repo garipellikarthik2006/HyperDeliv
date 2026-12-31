@@ -5,7 +5,7 @@ import QRCode from "qrcode";
 import { query } from "../db.js";
 import { asyncHandler, getJwtSecret, requireAuth } from "../middleware/auth.js";
 import { authLimiter, otpLimiter } from "../middleware/rateLimit.js";
-import { sanitizeUser } from "../utils/helpers.js";
+import { sanitizeUser, sanitizeVendorPhotoUrl } from "../utils/helpers.js";
 import { generateReferralCode } from "../utils/pricing.js";
 import { getEmailConfig, maskEmail, sendEmail } from "../utils/notifications.js";
 import {
@@ -133,6 +133,9 @@ router.post(
     const password = String(req.body.password || "");
     const requestedRole = String(req.body.role || "customer").trim();
     const vendorBusinessName = String(req.body.vendorBusinessName || "").trim();
+    const vendorPhotoUrl = requestedRole.includes("vendor")
+      ? sanitizeVendorPhotoUrl(req.body.vendorPhotoUrl)
+      : null;
     const vehicleType = String(req.body.vehicleType || "").trim();
     const vehicleNumber = String(req.body.vehicleNumber || "").trim();
 
@@ -168,8 +171,8 @@ router.post(
 
     const insertResult = await query(
       `INSERT INTO users
-        (full_name, email, phone, password_hash, role, vendor_business_name, vehicle_type, vehicle_number, is_approved, is_active, is_online, referred_by, loyalty_points, email_verified)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?, 0)`,
+        (full_name, email, phone, password_hash, role, vendor_business_name, vendor_photo_url, vehicle_type, vehicle_number, is_approved, is_active, is_online, referred_by, loyalty_points, email_verified)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?, 0)`,
       [
         fullName,
         email,
@@ -177,6 +180,7 @@ router.post(
         passwordHash,
         requestedRole,
         vendorBusinessName || (requestedRole.includes("vendor") ? fullName : null),
+        vendorPhotoUrl,
         vehicleType || null,
         vehicleNumber || null,
         isApproved,
@@ -472,6 +476,9 @@ router.post(
       const isApproved = requestedRole === "customer" ? 1 : 0;
       const phone = String(req.body.phone || "").trim();
       const vendorBusinessName = String(req.body.vendorBusinessName || "").trim();
+      const vendorPhotoUrl = requestedRole.includes("vendor")
+        ? sanitizeVendorPhotoUrl(req.body.vendorPhotoUrl)
+        : null;
       const vehicleType = String(req.body.vehicleType || "").trim();
       const vehicleNumber = String(req.body.vehicleNumber || "").trim();
       const refInput = String(req.body.referralCode || "").trim().toUpperCase();
@@ -487,8 +494,8 @@ router.post(
       const randomPw = await bcrypt.hash(generateOpaqueToken(24), 10);
       const ins = await query(
         `INSERT INTO users
-          (full_name, email, phone, password_hash, role, vendor_business_name, vehicle_type, vehicle_number, is_approved, is_active, is_online, referred_by, loyalty_points, email_verified, oauth_provider, oauth_subject)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?, 1, 'google', ?)`,
+          (full_name, email, phone, password_hash, role, vendor_business_name, vendor_photo_url, vehicle_type, vehicle_number, is_approved, is_active, is_online, referred_by, loyalty_points, email_verified, oauth_provider, oauth_subject)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?, 1, 'google', ?)`,
         [
           fullName,
           email,
@@ -496,6 +503,7 @@ router.post(
           randomPw,
           requestedRole,
           vendorBusinessName || (requestedRole.includes("vendor") ? fullName : null),
+          vendorPhotoUrl,
           vehicleType || null,
           vehicleNumber || null,
           isApproved,
@@ -809,6 +817,10 @@ router.patch(
       isVendor && req.body.vendorBusinessName !== undefined
         ? String(req.body.vendorBusinessName).trim()
         : req.user.vendor_business_name;
+    const vendorPhotoUrl =
+      isVendor && req.body.vendorPhotoUrl !== undefined
+        ? sanitizeVendorPhotoUrl(req.body.vendorPhotoUrl)
+        : req.user.vendor_photo_url;
     const vehicleType =
       isAgent && req.body.vehicleType !== undefined
         ? String(req.body.vehicleType).trim()
@@ -834,13 +846,14 @@ router.patch(
 
     await query(
       `UPDATE users
-       SET full_name = ?, phone = ?, bio = ?, vendor_business_name = ?, vehicle_type = ?, vehicle_number = ?, is_online = ?, whatsapp_opt_in = ?
+       SET full_name = ?, phone = ?, bio = ?, vendor_business_name = ?, vendor_photo_url = ?, vehicle_type = ?, vehicle_number = ?, is_online = ?, whatsapp_opt_in = ?
        WHERE id = ?`,
       [
         fullName,
         phone || null,
         bio || null,
         vendorBusinessName || null,
+        vendorPhotoUrl || null,
         vehicleType || null,
         vehicleNumber || null,
         isOnline,

@@ -57,13 +57,14 @@ router.get(
     if (kitchenIds.length > 0) {
       const ph = kitchenIds.map(() => "?").join(",");
       const kRows = await query(
-        `SELECT id, full_name, vendor_business_name, bio, is_online
+        `SELECT id, full_name, vendor_business_name, vendor_photo_url, bio, is_online
          FROM users WHERE id IN (${ph}) AND role = 'food_vendor'`,
         kitchenIds
       );
       kitchens = kRows.map((k) => ({
         id: k.id,
         name: k.vendor_business_name || k.full_name,
+        photoUrl: k.vendor_photo_url || "",
         bio: k.bio || "",
         isOnline: Boolean(k.is_online),
       }));
@@ -73,7 +74,7 @@ router.get(
     if (shopIds.length > 0) {
       const ph = shopIds.map(() => "?").join(",");
       const sRows = await query(
-        `SELECT u.id, u.full_name, u.vendor_business_name, u.bio, u.is_online,
+        `SELECT u.id, u.full_name, u.vendor_business_name, u.vendor_photo_url, u.bio, u.is_online,
                 COALESCE(r.bw_per_page, 3.00) AS bw_per_page,
                 COALESCE(r.color_per_page, 8.00) AS color_per_page,
                 COALESCE(r.binding_fee, 25.00) AS binding_fee
@@ -85,6 +86,7 @@ router.get(
       printShops = sRows.map((s) => ({
         id: s.id,
         name: s.vendor_business_name || s.full_name,
+        photoUrl: s.vendor_photo_url || "",
         bio: s.bio || "",
         isOnline: Boolean(s.is_online),
         rates: {

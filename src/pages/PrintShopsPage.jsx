@@ -6,7 +6,7 @@ import { useOrderDraft } from "../context/OrderDraftContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { apiRequest } from "../lib/api.js";
 import { formatCurrency } from "../lib/format.js";
-import { MEDIA } from "../lib/media.js";
+import { getPrintShopImage, MEDIA } from "../lib/media.js";
 import StepIndicator from "../components/StepIndicator.jsx";
 import FavoriteButton from "../components/FavoriteButton.jsx";
 
@@ -74,7 +74,7 @@ export default function PrintShopsPage() {
             <article key={shop.id} className="store-card" style={{ position: "relative" }}>
               <FavoriteButton entityType="print_shop" entityId={shop.id} label={shop.name} floating />
               <div className="store-card-media" style={{ height: 185 }}>
-                <img src={MEDIA.servicePrint} alt={shop.name} />
+                <img src={getPrintShopImage(shop.photoUrl)} alt={shop.name} />
                 <span className={`store-media-chip ${shop.isOnline ? "open" : ""}`} style={{ right: 54 }}>
                   {shop.isOnline ? "Open Now" : "Offline"}
                 </span>

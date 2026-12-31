@@ -2,6 +2,16 @@ import crypto from "crypto";
 import { query } from "../db.js";
 import { getEmailConfig, maskEmail, maskPhone } from "./notifications.js";
 
+export function sanitizeVendorPhotoUrl(url) {
+  if (!url) return null;
+  const trimmed = String(url).trim().slice(0, 500);
+  if (/^\/api\/uploads\/vendors\/vendor-[0-9]+-[a-f0-9]+\.(png|jpg|jpeg|webp)$/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return null;
+}
+
 export function sanitizeUser(row) {
   if (!row) return null;
   const expiresAt = row.membership_expires_at ? new Date(row.membership_expires_at) : null;
@@ -14,6 +24,7 @@ export function sanitizeUser(row) {
     phone: row.phone || "",
     role: row.role,
     vendorBusinessName: row.vendor_business_name || "",
+    vendorPhotoUrl: row.vendor_photo_url || "",
     vehicleType: row.vehicle_type || "",
     vehicleNumber: row.vehicle_number || "",
     isApproved: Boolean(row.is_approved),

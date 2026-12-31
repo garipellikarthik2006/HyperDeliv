@@ -75,7 +75,7 @@ router.get(
   "/stores",
   asyncHandler(async (_req, res) => {
     const rows = await query(
-      `SELECT u.id, u.full_name, u.vendor_business_name, u.role, u.bio, u.is_online, u.vendor_kyc_status, u.service_zone,
+      `SELECT u.id, u.full_name, u.vendor_business_name, u.vendor_photo_url, u.role, u.bio, u.is_online, u.vendor_kyc_status, u.service_zone,
               (SELECT COUNT(*) FROM menu_items m WHERE m.vendor_id = u.id AND m.is_available = 1) AS item_count,
               (SELECT COUNT(*) FROM store_branches b WHERE b.vendor_id = u.id AND b.is_active = 1) AS branch_count,
               (SELECT COUNT(*) FROM orders o WHERE o.vendor_id = u.id AND o.status = 'delivered') AS completed_orders,
@@ -94,6 +94,7 @@ router.get(
         return {
           id: u.id,
           name: u.vendor_business_name || u.full_name,
+          photoUrl: u.vendor_photo_url || "",
           role: u.role,
           bio: u.bio || "",
           isOnline: Boolean(u.is_online),
@@ -116,7 +117,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const vendorId = Number(req.params.vendorId);
     const [u] = await query(
-      `SELECT id, full_name, vendor_business_name, role, bio, is_online, vendor_kyc_status, service_zone
+      `SELECT id, full_name, vendor_business_name, vendor_photo_url, role, bio, is_online, vendor_kyc_status, service_zone
        FROM users WHERE id = ? AND role IN ('food_vendor', 'print_vendor') AND is_approved = 1 AND is_active = 1 LIMIT 1`,
       [vendorId]
     );
@@ -152,6 +153,7 @@ router.get(
       store: {
         id: u.id,
         name: u.vendor_business_name || u.full_name,
+        photoUrl: u.vendor_photo_url || "",
         role: u.role,
         bio: u.bio || "",
         isOnline: Boolean(u.is_online),

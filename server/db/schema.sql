@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(255) NOT NULL,
   role ENUM('customer', 'food_vendor', 'print_vendor', 'agent', 'admin') NOT NULL DEFAULT 'customer',
   vendor_business_name VARCHAR(150) NULL,
+  vendor_photo_url VARCHAR(500) NULL,
   vehicle_type VARCHAR(80) NULL,
   vehicle_number VARCHAR(40) NULL,
   is_approved TINYINT(1) NOT NULL DEFAULT 1,

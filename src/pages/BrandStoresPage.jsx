@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { apiRequest } from "../lib/api.js";
 import { formatCurrency, formatDateTime } from "../lib/format.js";
-import { getDishImage, getKitchenImage } from "../lib/media.js";
+import { getDishImage, getStoreImage } from "../lib/media.js";
 import ArPreviewModal from "../components/ArPreviewModal.jsx";
 
 export default function BrandStoresPage() {
@@ -76,7 +76,7 @@ export default function BrandStoresPage() {
           {stores.map((s, idx) => (
             <article key={s.id} className="store-card">
               <div className="store-card-media" style={{ height: 185 }}>
-                <img src={getKitchenImage(s.name, idx)} alt={s.name} />
+                <img src={getStoreImage(s, idx)} alt={s.name} />
                 <span className={`store-media-chip ${s.isOnline ? "open" : ""}`}>{s.isOnline ? "Open" : "Offline"}</span>
                 {s.activePromo && <span className="store-media-eta">{s.activePromo}</span>}
               </div>
@@ -118,13 +118,29 @@ export default function BrandStoresPage() {
       </div>
 
       <section className="portal-banner">
-        <div>
-          <div className="portal-banner-eyebrow">
-            <Store size={13} /> {store.role === "print_vendor" ? "Official Print Storefront" : "Official Kitchen Storefront"}
-            {store.kycVerified && " • ✓ KYC VERIFIED"}
+        <div className="row" style={{ gap: "1rem", alignItems: "center" }}>
+          {store.photoUrl && (
+            <img
+              src={getStoreImage(store)}
+              alt={store.name}
+              style={{
+                width: 72,
+                height: 72,
+                borderRadius: 14,
+                objectFit: "cover",
+                border: "2px solid rgba(255,255,255,0.35)",
+                flexShrink: 0,
+              }}
+            />
+          )}
+          <div>
+            <div className="portal-banner-eyebrow">
+              <Store size={13} /> {store.role === "print_vendor" ? "Official Print Storefront" : "Official Kitchen Storefront"}
+              {store.kycVerified && " • ✓ KYC VERIFIED"}
+            </div>
+            <h1>{store.name}</h1>
+            <p>{store.bio || "Verified local brand on HyperDeliv."} • {store.serviceZone}</p>
           </div>
-          <h1>{store.name}</h1>
-          <p>{store.bio || "Verified local brand on HyperDeliv."} • {store.serviceZone}</p>
         </div>
         <div className="portal-status-pill">
           <Star size={16} fill="#f59e0b" color="#f59e0b" />

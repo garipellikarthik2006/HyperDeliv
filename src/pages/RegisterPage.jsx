@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Zap } from "lucide-react";
 import GoogleSignInButton from "../components/GoogleSignInButton.jsx";
+import VendorPhotoUploadField from "../components/VendorPhotoUploadField.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { getHomeRouteForRole } from "../lib/format.js";
@@ -31,12 +32,14 @@ export default function RegisterPage() {
     phone: "",
     password: "",
     vendorBusinessName: "",
+    vendorPhotoUrl: "",
     vehicleType: "",
     vehicleNumber: "",
     referralCode: "",
   });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [photoUploading, setPhotoUploading] = useState(false);
   const [createdUser, setCreatedUser] = useState(null);
 
   useEffect(() => {
@@ -164,14 +167,22 @@ export default function RegisterPage() {
             </div>
 
             {isVendor && (
-              <div className="field">
-                <label>{form.role === "food_vendor" ? "Kitchen Name" : "Print Shop Name"}</label>
-                <input
-                  className="input"
-                  value={form.vendorBusinessName}
-                  onChange={(e) => update("vendorBusinessName", e.target.value)}
+              <>
+                <div className="field">
+                  <label>{form.role === "food_vendor" ? "Kitchen Name" : "Print Shop Name"}</label>
+                  <input
+                    className="input"
+                    value={form.vendorBusinessName}
+                    onChange={(e) => update("vendorBusinessName", e.target.value)}
+                  />
+                </div>
+                <VendorPhotoUploadField
+                  role={form.role}
+                  value={form.vendorPhotoUrl}
+                  onChange={(url) => update("vendorPhotoUrl", url)}
+                  onUploadingChange={setPhotoUploading}
                 />
-              </div>
+              </>
             )}
 
             {isAgent && (
@@ -210,8 +221,8 @@ export default function RegisterPage() {
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={submitting}>
-              {submitting ? "Creating account..." : <>Create Account <ArrowRight size={16} /></>}
+            <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={submitting || photoUploading}>
+              {submitting ? "Creating account..." : photoUploading ? "Uploading photo..." : <>Create Account <ArrowRight size={16} /></>}
             </button>
             <p className="text-xs text-muted" style={{ textAlign: "center", lineHeight: 1.5 }}>
               By creating an account, you agree to our{" "}
@@ -232,6 +243,7 @@ export default function RegisterPage() {
             role={form.role}
             referralCode={form.referralCode}
             vendorBusinessName={form.vendorBusinessName}
+            vendorPhotoUrl={form.vendorPhotoUrl}
             vehicleType={form.vehicleType}
             vehicleNumber={form.vehicleNumber}
             phone={form.phone}

@@ -7,6 +7,7 @@ import { fileURLToPath } from "url";
 import { v2 as cloudinary } from "cloudinary";
 import { query } from "../db.js";
 import { asyncHandler, requireAuth } from "../middleware/auth.js";
+import { authLimiter } from "../middleware/rateLimit.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,10 +15,12 @@ export const UPLOADS_DIR = path.resolve(__dirname, "../../", process.env.UPLOAD_
 export const MENU_UPLOADS_DIR = path.join(UPLOADS_DIR, "menu");
 export const REVIEW_UPLOADS_DIR = path.join(UPLOADS_DIR, "reviews");
 export const PROOF_UPLOADS_DIR = path.join(UPLOADS_DIR, "proofs");
+export const VENDOR_UPLOADS_DIR = path.join(UPLOADS_DIR, "vendors");
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 fs.mkdirSync(MENU_UPLOADS_DIR, { recursive: true });
 fs.mkdirSync(REVIEW_UPLOADS_DIR, { recursive: true });
 fs.mkdirSync(PROOF_UPLOADS_DIR, { recursive: true });
+fs.mkdirSync(VENDOR_UPLOADS_DIR, { recursive: true });
 
 const hasCloudinary =
   Boolean(process.env.CLOUDINARY_URL) ||
@@ -136,7 +139,94 @@ const proofImageUpload = multer({
   },
 });
 
+const vendorImageStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, VENDOR_UPLOADS_DIR),
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || "").toLowerCase();
+    const safeExt = ALLOWED_IMAGE_EXTENSIONS.has(ext) ? ext : ".jpg";
+    cb(null, `vendor-${Date.now()}-${crypto.randomBytes(6).toString("hex")}${safeExt}`);
+  },
+});
+
+const vendorImageUpload = multer({
+  storage: vendorImageStorage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || "").toLowerCase();
+    const isImageMime = String(file.mimetype || "").startsWith("image/");
+    if (!ALLOWED_IMAGE_EXTENSIONS.has(ext) || !isImageMime) {
+      return cb(new Error("Only PNG, JPG, JPEG, and WEBP image files (up to 5 MB) are allowed"));
+    }
+    cb(null, true);
+  },
+});
+
 const router = Router();
+
+// Public vendor shop / signature dish photo serving (no auth required for <img> tags)
+router.get(
+  "/vendors/:filename",
+  asyncHandler(async (req, res) => {
+    const safeName = path.basename(String(req.params.filename || ""));
+    if (!/^vendor-[0-9]+-[a-f0-9]+\.(png|jpg|jpeg|webp)$/i.test(safeName)) {
+      return res.status(400).json({ message: "Invalid vendor image path" });
+    }
+    const filePath = path.resolve(VENDOR_UPLOADS_DIR, safeName);
+    if (!filePath.startsWith(VENDOR_UPLOADS_DIR) || !fs.existsSync(filePath)) {
+      return res.status(404).json({ message: "Image not found" });
+    }
+    const ext = path.extname(safeName).toLowerCase();
+    res.setHeader("Content-Type", IMAGE_MIME_MAP[ext] || "image/jpeg");
+    res.setHeader("Cache-Control", "public, max-age=604800");
+    return res.sendFile(filePath);
+  })
+);
+
+// Public vendor shop photo upload used during vendor registration (rate-limited)
+router.post(
+  "/vendor-photo",
+  authLimiter,
+  (req, res, next) => {
+    vendorImageUpload.single("file")(req, res, (err) => {
+      if (err) {
+        return res.status(400).json({ message: err.message || "Invalid image upload" });
+      }
+      next();
+    });
+  },
+  asyncHandler(async (req, res) => {
+    const file = req.file;
+    if (!file) {
+      return res.status(400).json({ message: "Please select a shop photo to upload" });
+    }
+
+    let provider = "local";
+    let imageUrl = `/api/uploads/vendors/${file.filename}`;
+
+    if (hasCloudinary) {
+      try {
+        const result = await cloudinary.uploader.upload(file.path, {
+          resource_type: "image",
+          folder: "hyperdeliv/vendors",
+        });
+        provider = "cloudinary";
+        imageUrl = result.secure_url;
+        fs.unlink(file.path, () => {});
+      } catch (err) {
+        console.warn("Cloudinary vendor photo upload failed, using local storage:", err.message);
+      }
+    }
+
+    return res.status(201).json({
+      image: {
+        url: imageUrl,
+        originalName: file.originalname,
+        fileSize: file.size,
+        provider,
+      },
+    });
+  })
+);
 
 // Public dish image serving (safe filename validation, no auth required for <img> tags)
 router.get(
